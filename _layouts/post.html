@@ -1,0 +1,72 @@
+---
+layout: default
+---
+{% assign version = page.tags | last %}
+<article class="post">
+  <p class="post-back">
+    <a href="{% if page.lang == 'en' %}{{ '/en/' | relative_url }}{% else %}{{ '/' | relative_url }}{% endif %}">{% if page.lang == 'en' %}← All updates{% else %}← 전체 글 목록{% endif %}</a>
+  </p>
+  <header class="post-header">
+    {% if version contains '.' %}<span class="version-badge">v{{ version }}</span>{% endif %}
+    <h1>{{ page.title }}</h1>
+    <p class="post-meta">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{% if page.lang == 'en' %}{{ page.date | date: "%B %-d, %Y" }}{% else %}{{ page.date | date: "%Y년 %-m월 %-d일" }}{% endif %}</time>
+      {% if page.tags %} · {{ page.tags | join: ", " }}{% endif %}
+    </p>
+    {% comment %}Link to the same post in the other language, if it exists.{% endcomment %}
+    {% if page.lang == 'en' %}
+      {% assign other_slug = page.slug | remove: '-en' %}
+    {% else %}
+      {% assign other_slug = page.slug | append: '-en' %}
+    {% endif %}
+    {% for other in site.posts %}
+      {% if other.slug == other_slug %}
+        <p class="lang-switch"><a href="{{ other.url | relative_url }}">{% if page.lang == 'en' %}한국어로 보기{% else %}Read in English{% endif %} →</a></p>
+      {% endif %}
+    {% endfor %}
+  </header>
+  {% if page.image %}
+  <img class="post-cover" src="{{ page.image | relative_url }}" alt="Laravel update">
+  {% endif %}
+  <div class="post-body">
+    {{ content }}
+  </div>
+  {% comment %}Count same-language posts with a plain loop: the where_exp
+  expression form ("post.lang == 'ko' or post.lang == nil") fails to parse
+  on GitHub Pages' Jekyll and breaks the whole build.{% endcomment %}
+  {% assign sibling_count = 0 %}
+  {% for post in site.posts %}
+    {% assign lang_match = false %}
+    {% if page.lang == 'en' %}
+      {% if post.lang == 'en' %}{% assign lang_match = true %}{% endif %}
+    {% elsif post.lang == 'ko' or post.lang == nil %}
+      {% assign lang_match = true %}
+    {% endif %}
+    {% if lang_match %}{% assign sibling_count = sibling_count | plus: 1 %}{% endif %}
+  {% endfor %}
+  {% if sibling_count > 1 %}
+  <aside class="more-posts">
+    <h2>{% if page.lang == 'en' %}Other versions{% else %}다른 버전 소식{% endif %}</h2>
+    <ul>
+      {% assign shown = 0 %}
+      {% for post in site.posts %}
+        {% assign lang_match = false %}
+        {% if page.lang == 'en' %}
+          {% if post.lang == 'en' %}{% assign lang_match = true %}{% endif %}
+        {% elsif post.lang == 'ko' or post.lang == nil %}
+          {% assign lang_match = true %}
+        {% endif %}
+        {% if lang_match and post.url != page.url and shown < 5 %}
+          {% assign post_version = post.tags | last %}
+          <li>
+            {% if post_version contains '.' %}<span class="version-badge small">v{{ post_version }}</span>{% endif %}
+            <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+            <time datetime="{{ post.date | date_to_xmlschema }}">{% if page.lang == 'en' %}{{ post.date | date: "%b %-d, %Y" }}{% else %}{{ post.date | date: "%Y-%m-%d" }}{% endif %}</time>
+          </li>
+          {% assign shown = shown | plus: 1 %}
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </aside>
+  {% endif %}
+</article>
