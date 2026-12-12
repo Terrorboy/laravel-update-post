@@ -1,0 +1,18 @@
+title: "Laravel 13 업데이트"
+description: "Laravel 13 새 버전 소식을 한국어로 정리합니다. 보안 수정과 주요 변경 사항을 빠르게 확인하세요."
+lang: ko-KR
+url: "https://terrorboy.github.io"
+baseurl: "/laravel-update-post"
+timezone: Asia/Seoul
+markdown: kramdown
+permalink: /posts/:title/
+github_username: terrorboy
+repository: terrorboy/laravel-update-post
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+exclude:
+  - README.md
